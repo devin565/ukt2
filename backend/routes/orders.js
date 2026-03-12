@@ -45,8 +45,8 @@ router.post("/", authenticate, async (req, res) => {
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Server error" });
+    console.error("Create order error:", err);
+    res.status(500).json({ error: "Failed to create order: " + (err.message || "Internal server error") });
   }
 });
 
@@ -61,14 +61,13 @@ router.get("/", authenticate, async (req, res) => {
     );
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Server error" });
+    console.error("Fetch user orders error:", err);
+    res.status(500).json({ error: "Failed to fetch orders: " + (err.message || "Internal server error") });
   }
 });
 
 // GET /api/orders/all - Get all orders (Admin only)
 router.get("/all", authenticate, isAdmin, async (req, res) => {
-  console.log("Admin fetching all orders...");
   try {
     const result = await pool.query(`
       SELECT o.*, u.username 
@@ -76,11 +75,10 @@ router.get("/all", authenticate, isAdmin, async (req, res) => {
       JOIN users u ON o.user_id = u.id 
       ORDER BY o.date DESC
     `);
-    console.log("Found orders:", result.rows.length);
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Server error" });
+    console.error("Fetch all orders error:", err);
+    res.status(500).json({ error: "Failed to fetch all orders: " + (err.message || "Internal server error") });
   }
 });
 
@@ -99,8 +97,8 @@ router.put("/:id/status", authenticate, isAdmin, async (req, res) => {
     if (result.rows.length === 0) return res.status(404).json({ error: "Order not found" });
     res.json(result.rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Server error" });
+    console.error("Update order error:", err);
+    res.status(500).json({ error: "Failed to update order: " + (err.message || "Internal server error") });
   }
 });
 
@@ -113,8 +111,8 @@ router.delete("/:id", authenticate, isAdmin, async (req, res) => {
     if (result.rows.length === 0) return res.status(404).json({ error: "Order not found" });
     res.json({ message: "Order deleted successfully" });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Server error" });
+    console.error("Delete order error:", err);
+    res.status(500).json({ error: "Failed to delete order: " + (err.message || "Internal server error") });
   }
 });
 

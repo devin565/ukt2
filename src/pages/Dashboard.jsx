@@ -48,7 +48,6 @@ function Dashboard() {
   const handleAdminAction = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
-    const method = editingProduct ? "POST" : "POST"; // Both are POST in my backend for simplicity (update is /update/:id)
     const url = editingProduct 
       ? `http://localhost:5000/api/products/update/${editingProduct.id}`
       : "http://localhost:5000/api/products";
@@ -63,16 +62,19 @@ function Dashboard() {
         body: JSON.stringify(productForm)
       });
 
+      const data = await response.json();
+
       if (response.ok) {
         setIsAdminModalOpen(false);
         setEditingProduct(null);
         setProductForm({ name: "", price: "", image: "", tag: "", description: "", stock: 0, category: "" });
         fetchProducts();
       } else {
-        alert("Gagal menyimpan produk");
+        alert(data.error || "Gagal menyimpan produk");
       }
     } catch (err) {
       console.error("Admin action failed:", err);
+      alert("Terjadi kesalahan jaringan atau server.");
     }
   };
 

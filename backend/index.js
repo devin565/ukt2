@@ -33,7 +33,7 @@ app.use((req, res) => {
 // ── Global Error Handler ────────────────────────────────────────────────────
 app.use((err, req, res, next) => {
   console.error("Unhandled error:", err.stack);
-  res.status(500).json({ error: "Something went wrong." });
+  res.status(500).json({ error: "Internal server error: " + (err.message || "Something went wrong.") });
 });
 
 // ── Start Server ────────────────────────────────────────────────────────────
